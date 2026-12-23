@@ -1,0 +1,11 @@
+# Runtime
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+python-dotenv
+pydantic
+
+# Development and testing
+pytest
+pytest-cov

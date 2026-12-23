@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+.coverage
+htmlcov/
+
+# Local benchmark backups
+benchmark-report-original-db.json
+benchmark-report-pre-integration-backup.json

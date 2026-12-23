@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-22T20:07:22.677221",
+  "warmup_runs": 3,
+  "measured_runs": 10,
+  "cutoff": "2026-11-22T20:07:22.237437",
+  "result_validation": "passed",
+  "candidate_index": {
+    "name": "idx_orders_status_created_at",
+    "table": "orders",
+    "method": "btree",
+    "columns": [
+      "status",
+      "created_at"
+    ]
+  },
+  "without_index": {
+    "configuration": "without_index",
+    "result_count": 1534,
+    "runs": 10,
+    "median_execution_ms": 7.27,
+    "min_execution_ms": 7.088,
+    "max_execution_ms": 7.788,
+    "median_buffer_hits": 2096.0,
+    "median_buffer_reads": 0.0,
+    "plan_node_types": [
+      "Aggregate",
+      "Gather",
+      "Hash",
+      "Hash Join",
+      "Seq Scan"
+    ]
+  },
+  "with_index": {
+    "configuration": "with_index",
+    "result_count": 1534,
+    "runs": 10,
+    "median_execution_ms": 3.305,
+    "min_execution_ms": 3.056,
+    "max_execution_ms": 3.728,
+    "median_buffer_hits": 1937.0,
+    "median_buffer_reads": 0.0,
+    "plan_node_types": [
+      "Aggregate",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan",
+      "Hash",
+      "Hash Join",
+      "Seq Scan"
+    ]
+  },
+  "median_time_reduction_percent": 54.54
+}
