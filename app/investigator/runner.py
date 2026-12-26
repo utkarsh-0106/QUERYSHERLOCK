@@ -1,26 +1,16 @@
 import json
-from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import text
 
 from app.db.connection import engine
+from app.core.workload import EXPLAIN_QUERY, get_workload_cutoff
 from app.collector.metadata import collect_database_metadata
 from app.collector.workload_collector import collect_workload_stats
 from app.investigator.engine import investigate_plan
 from app.investigator.plan_parser import parse_plan
 
-
-EXPLAIN_QUERY = text("""
-EXPLAIN (ANALYZE, BUFFERS, VERBOSE, FORMAT JSON)
-SELECT COUNT(*)
-FROM public.orders o
-JOIN public.customers c ON c.id = o.customer_id
-WHERE o.status = 'completed'
-  AND o.created_at >= :cutoff
-  AND c.city = 'Delhi'
-""")
 
 
 def load_benchmark_report(
@@ -56,7 +46,7 @@ def run_investigation() -> dict[str, Any]:
     workload_report = collect_workload_stats(top_n=10)
 
     print("[3/4] Capturing execution plan...")
-    cutoff = datetime.now() - timedelta(days=30)
+    cutoff = get_workload_cutoff()
 
     # EXPLAIN ANALYZE executes the SELECT, so enforce read-only mode.
     with engine.connect() as connection:

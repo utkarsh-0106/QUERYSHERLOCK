@@ -1,11 +1,16 @@
 import json
 import statistics
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy import create_engine, text
 
 from app.db.connection import DATABASE_URL
+from app.core.workload import (
+    INVESTIGATION_QUERY,
+    BENCHMARK_EXPLAIN_QUERY,
+    get_workload_cutoff,
+)
 
 
 BENCHMARK_DATABASE = "querysherlock_bench"
@@ -29,24 +34,8 @@ CREATE INDEX idx_orders_status_created_at
 ON public.orders USING btree (status, created_at)
 """
 
-QUERY = text("""
-SELECT COUNT(*)
-FROM public.orders o
-JOIN public.customers c ON c.id = o.customer_id
-WHERE o.status = 'completed'
-  AND o.created_at >= :cutoff
-  AND c.city = 'Delhi'
-""")
-
-EXPLAIN_QUERY = text("""
-EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
-SELECT COUNT(*)
-FROM public.orders o
-JOIN public.customers c ON c.id = o.customer_id
-WHERE o.status = 'completed'
-  AND o.created_at >= :cutoff
-  AND c.city = 'Delhi'
-""")
+QUERY = INVESTIGATION_QUERY
+EXPLAIN_QUERY = BENCHMARK_EXPLAIN_QUERY
 
 
 def get_plan(connection, cutoff):
@@ -108,7 +97,7 @@ def benchmark_configuration(index_enabled, cutoff):
 
 def run_benchmark():
     validate_benchmark_target()
-    cutoff = datetime.now() - timedelta(days=30)
+    cutoff = get_workload_cutoff()
     index_dropped = False
 
     with benchmark_engine.connect() as connection:

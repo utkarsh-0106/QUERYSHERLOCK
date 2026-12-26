@@ -4,6 +4,7 @@ from app.investigator.index_advisor import analyze_index_opportunities
 from app.investigator.findings import generate_findings
 from app.investigator.plan_diagnostics import diagnose_plan
 from app.investigator.workload_matcher import find_workload_evidence
+from app.core.workload import WORKLOAD_CUTOFF
 
 
 def _matching_benchmark(
@@ -26,6 +27,9 @@ def _matching_benchmark(
         return None
 
     if report.get("result_validation") != "passed":
+        return None
+
+    if report.get("cutoff") != WORKLOAD_CUTOFF.isoformat():
         return None
 
     without_index = report.get("without_index")
@@ -73,6 +77,7 @@ def _matching_benchmark(
         "with_index_median_ms": after,
         "median_time_reduction_percent": improvement,
         "generated_at": report.get("generated_at"),
+        "cutoff": report["cutoff"],
         "scope": "controlled benchmark environment; not a production guarantee",
     }
 

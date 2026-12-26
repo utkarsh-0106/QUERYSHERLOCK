@@ -1,6 +1,7 @@
 import pytest
 
 from app.investigator.engine import investigate_plan
+from app.core.workload import WORKLOAD_CUTOFF
 
 
 def sample_metadata():
@@ -233,6 +234,7 @@ def sample_composite_index_plan():
 def sample_benchmark_report():
     return {
         "generated_at": "2026-12-21T17:27:26",
+        "cutoff": WORKLOAD_CUTOFF.isoformat(),
         "result_validation": "passed",
         "candidate_index": {
             "name": "idx_orders_status_created_at",
@@ -347,3 +349,35 @@ def test_investigator_reports_benchmark_for_index_used_in_live_plan(
     assert result["index_opportunities"] == []
     assert result["findings"][0]["id"] == "INDEX_BENCHMARK_VALIDATED"
     assert result["findings"][0]["evidence"] == evidence
+
+
+
+def test_investigator_rejects_benchmark_with_different_cutoff():
+    report = sample_benchmark_report()
+    report["cutoff"] = "2026-11-22T20:07:22.237437"
+
+    result = investigate_plan(
+        sample_composite_index_plan(),
+        sample_composite_index_metadata(),
+        {"queries": []},
+        benchmark_report=report,
+    )
+
+    assert result["index_opportunities"][0]["status"] == "needs_benchmark"
+    assert "benchmark" not in result["index_opportunities"][0]
+    assert result["benchmark_evidence"] is None
+
+
+def test_investigator_rejects_benchmark_without_cutoff():
+    report = sample_benchmark_report()
+    report.pop("cutoff")
+
+    result = investigate_plan(
+        sample_composite_index_plan(),
+        sample_composite_index_metadata(),
+        {"queries": []},
+        benchmark_report=report,
+    )
+
+    assert result["index_opportunities"][0]["status"] == "needs_benchmark"
+    assert result["benchmark_evidence"] is None

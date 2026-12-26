@@ -332,3 +332,66 @@ B.Tech Computer Science & Engineering
   **Built to make PostgreSQL performance investigations evidence-driven.**
 
 </p>
+
+---
+
+## SQLite Investigation Engine
+
+QUERYSHERLOCK also includes a separate SQLite investigation engine. It is independent of the PostgreSQL engine.
+
+### Capabilities
+
+- Read-only SQLite database connections.
+- Table, column, index, and foreign-key metadata inspection.
+- EXPLAIN QUERY PLAN analysis.
+- Detection of table scans, index searches, and temporary B-tree operations.
+- Evidence-based index recommendations.
+- Candidate-index benchmarking on temporary database copies.
+- Query timeouts and bounded result fetching.
+- Result-equivalence validation before comparing timings.
+
+### SQLite Safety
+
+- The original database is opened in read-only mode.
+- Investigation uses query-plan inspection rather than executing application queries.
+- A SQLite authorizer blocks prohibited operations.
+- Candidate indexes are created only on temporary benchmark copies.
+- Benchmark reports do not expose application result rows or parameter values.
+
+### Benchmark Methodology
+
+1. Create baseline and candidate copies from the read-only source database.
+2. Create the proposed index only on the candidate copy.
+3. Compare query plans.
+4. Run warmups and alternating benchmark repetitions.
+5. Verify result equivalence outside timed measurements.
+6. Compare median execution times and report the measured improvement.
+
+Benchmark outcomes are classified as validated, promising, or inconclusive. Timings are environment-dependent and do not guarantee production performance or measure production write overhead.
+
+### SQLite Public API
+
+```python
+from app.sqlite import (
+    inspect_database,
+    investigate_query,
+    investigate_database,
+    advise_sqlite_index,
+    benchmark_sqlite_index,
+)
+```
+
+### Run the SQLite Example
+
+```bash
+python examples_sqlite.py
+```
+
+The example expects an SQLite database containing an `audit_logs` table with `id`, `action`, and `created_at` columns.
+
+### Tests
+
+```bash
+python -m pytest -q
+python -m pytest -q tests/test_sqlite_*
+```

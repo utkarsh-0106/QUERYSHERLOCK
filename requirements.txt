@@ -9,3 +9,4 @@ pydantic
 # Development and testing
 pytest
 pytest-cov
+httpx2
