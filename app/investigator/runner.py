@@ -4,7 +4,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from app.db.connection import engine
+from app.db.connection import engine, require_database_config
 from app.core.workload import EXPLAIN_QUERY, get_workload_cutoff
 from app.collector.metadata import collect_database_metadata
 from app.collector.workload_collector import collect_workload_stats
@@ -27,6 +27,8 @@ def load_benchmark_report(
 
 def run_investigation() -> dict[str, Any]:
     """Run a read-only investigation against the local test database."""
+
+    require_database_config()
 
     # Verify the database target before collecting anything.
     with engine.connect() as connection:

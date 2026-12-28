@@ -3,7 +3,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from app.db.connection import engine
+from app.db.connection import engine, require_database_config
 
 
 WORKLOAD_QUERY = text("""
@@ -126,6 +126,8 @@ def collect_workload_stats(
     top_n: int = 10,
 ) -> dict[str, Any]:
     """Collect and rank PostgreSQL workload statistics."""
+
+    require_database_config()
 
     if top_n < 1:
         raise ValueError("top_n must be at least 1")

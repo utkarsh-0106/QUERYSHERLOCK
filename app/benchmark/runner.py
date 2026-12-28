@@ -5,7 +5,7 @@ from pathlib import Path
 
 from sqlalchemy import create_engine, text
 
-from app.db.connection import DATABASE_URL
+from app.db.connection import DATABASE_URL, require_database_config
 from app.core.workload import (
     INVESTIGATION_QUERY,
     BENCHMARK_EXPLAIN_QUERY,
@@ -21,6 +21,7 @@ benchmark_engine = create_engine(
 
 
 def validate_benchmark_target():
+    require_database_config()
     if benchmark_engine.url.database != BENCHMARK_DATABASE:
         raise RuntimeError("Refusing to benchmark an unexpected database.")
 

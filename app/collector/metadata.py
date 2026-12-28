@@ -2,7 +2,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from app.db.connection import engine
+from app.db.connection import engine, require_database_config
 
 
 TABLE_METADATA_QUERY = text("""
@@ -51,6 +51,8 @@ def collect_database_metadata(
     schema_name: str = "public",
 ) -> dict[str, Any]:
     """Collect read-only table, index, and column statistics."""
+
+    require_database_config()
 
     with engine.connect() as connection:
         tables = connection.execute(

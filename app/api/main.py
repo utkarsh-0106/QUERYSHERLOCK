@@ -1,11 +1,14 @@
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
 from app.core.workload import WORKLOAD_CUTOFF
+from app.api.sqlite_routes import router as sqlite_router
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +19,33 @@ app = FastAPI(
     description="Evidence-driven PostgreSQL performance investigation showcase.",
     version="1.0.0",
 )
+
+# Only the public GET endpoints are exposed cross-origin.
+FRONTEND_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "FRONTEND_ORIGINS", "http://localhost:5173"
+    ).split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=FRONTEND_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+# Arbitrary server-side SQLite paths are allowed only in local development.
+# Public deployments must use secure database uploads and authenticated ownership.
+ENABLE_SQLITE_PATH_API = (
+    os.getenv("ENABLE_SQLITE_PATH_API", "true").strip().lower()
+    in {"1", "true", "yes"}
+)
+
+if ENABLE_SQLITE_PATH_API:
+    app.include_router(sqlite_router)
 
 
 def get_demo_data() -> dict:
