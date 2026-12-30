@@ -1,13 +1,21 @@
 # QUERYSHERLOCK
-### Autonomous PostgreSQL Performance Investigation & Optimization Engine
+### Evidence-Driven PostgreSQL & SQLite Performance Investigation Platform
 
-**QUERYSHERLOCK** is an evidence-driven PostgreSQL performance investigation system that combines database workload analysis, execution-plan diagnostics, index evaluation, controlled benchmarking, and a locally running AI agent.
+**QUERYSHERLOCK** is an evidence-driven database performance investigation and optimization platform supporting PostgreSQL and SQLite.
 
-Instead of generating generic database optimization suggestions, QUERYSHERLOCK collects real PostgreSQL evidence, analyzes query execution behavior, validates index improvements through isolated benchmarks, and uses a local LLM to explain its findings.
+It combines workload analysis, execution-plan diagnostics, index recommendations, controlled benchmarking, and AI-assisted investigation to help developers understand database performance problems and evaluate potential optimizations.
+
+Rather than generating generic optimization suggestions, QUERYSHERLOCK examines database evidence, identifies performance issues, evaluates candidate indexes, and validates improvements through controlled experiments.
 
 <p align="center">
 
-  **Python · PostgreSQL · FastAPI · SQLAlchemy · Ollama · Pytest · Docker**
+**PostgreSQL · SQLite · Python · FastAPI · React · TypeScript · Ollama · Docker · Pytest**
+
+</p>
+
+<p align="center">
+
+[Live Application](https://querysherlock-frontend.onrender.com) · [Backend API](https://querysherlock.onrender.com) · [API Documentation](https://querysherlock.onrender.com/docs) · [GitHub Repository](https://github.com/utkarsh-0106/QUERYSHERLOCK)
 
 </p>
 
@@ -15,75 +23,124 @@ Instead of generating generic database optimization suggestions, QUERYSHERLOCK c
 
 ## Key Features
 
+### PostgreSQL Investigation Engine
+
 - **Workload Intelligence:** Collects query statistics using `pg_stat_statements`, including execution time, call counts, block activity, temporary I/O, and WAL metrics.
 - **Execution Plan Analysis:** Parses PostgreSQL `EXPLAIN ANALYZE` output to inspect scans, joins, cardinality estimates, buffer usage, sorting, and hash operations.
-- **Evidence-Based Index Analysis:** Identifies potential index opportunities using predicates, existing index definitions, selectivity, and workload evidence.
-- **AI-Powered Investigation:** Uses a locally hosted Ollama model with native tool calling to investigate database performance and explain findings.
-- **Controlled Index Benchmarking:** Compares query performance with and without a candidate index in an isolated benchmark database.
-- **Result Validation:** Checks that benchmark configurations return equivalent results before reporting performance improvements.
-- **Read-Only Diagnostics:** Keeps the AI investigation path restricted to predefined diagnostic tools rather than allowing arbitrary SQL execution or automatic database modifications.
-- **Automated Testing:** Includes regression tests covering workload collection, plan analysis, index recommendations, benchmark validation, and agent behavior.
+- **Evidence-Based Index Analysis:** Identifies potential index opportunities using query predicates, existing index definitions, selectivity, and workload evidence.
+- **AI-Powered Investigation:** Uses a locally hosted Ollama model with bounded native tool calling to investigate database performance.
+- **Controlled Index Benchmarking:** Compares query performance with and without candidate indexes in an isolated benchmark database.
+- **Result Validation:** Checks benchmark result equivalence before reporting performance improvements.
+- **Read-Only Diagnostics:** Restricts AI investigation to predefined diagnostic tools rather than allowing arbitrary SQL execution or automatic database modifications.
+
+### SQLite Investigation Engine
+
+- **Database File Upload:** Upload `.db`, `.sqlite`, and `.sqlite3` files through the web interface.
+- **Database Validation:** Validates uploaded SQLite files and checks database connectivity.
+- **Schema Explorer:** Inspects tables, columns, indexes, and foreign keys.
+- **Execution Plan Analysis:** Uses `EXPLAIN QUERY PLAN` to identify table scans, index searches, and temporary B-tree operations.
+- **Index Recommendations:** Evaluates candidate composite indexes using query predicates and ordering requirements.
+- **Controlled Benchmarking:** Tests candidate indexes using isolated temporary database copies.
+- **Result Equivalence:** Validates query result equivalence before comparing performance.
+- **Read-Only Access:** Keeps the original SQLite database unchanged during investigation and benchmarking.
+
+### Web Application
+
+- React and TypeScript frontend.
+- FastAPI backend.
+- PostgreSQL and SQLite investigation interfaces.
+- Database connection management.
+- Schema exploration.
+- Query investigation and index recommendations.
+- Benchmark result visualization.
+- REST API integration.
+
+---
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A["PostgreSQL Database"] --> B["Workload Collector"]
-    A --> C["Metadata Collector"]
-    A --> D["Execution Plan Collector"]
+    A["React + TypeScript Frontend"] --> B["FastAPI Backend"]
 
-    B --> E["Investigation Engine"]
-    C --> E
-    D --> E
+    B --> C["PostgreSQL Engine"]
+    B --> D["SQLite Engine"]
 
-    E --> F["Plan Diagnostics"]
-    E --> G["Index Advisor"]
-    E --> H["Findings Generator"]
+    C --> E["Workload Collector"]
+    C --> F["Metadata Collector"]
+    C --> G["Execution Plan Analyzer"]
 
-    I["Ollama Local LLM"] <--> J["AI Agent"]
-    J --> K["Bounded Tool Registry"]
-    K --> B
-    K --> C
-    K --> E
+    E --> H["Investigation Engine"]
+    F --> H
+    G --> H
 
-    L["Isolated Benchmark Database"] --> M["Benchmark Runner"]
-    M --> N["Result Validation"]
-    N --> E
+    H --> I["PostgreSQL Index Advisor"]
+    H --> J["Findings Generator"]
 
-    E --> O["Evidence-Backed Findings"]
-    J --> P["Natural Language Analysis"]
+    D --> K["SQLite Metadata Inspector"]
+    D --> L["SQLite Query Plan Analyzer"]
+    K --> M["SQLite Investigation Engine"]
+    L --> M
+
+    M --> N["SQLite Index Advisor"]
+
+    I --> O["Benchmark Runner"]
+    N --> P["SQLite Benchmark Runner"]
+
+    O --> Q["Evidence-Based Results"]
+    P --> Q
+
+    R["Ollama Local LLM"] <--> S["AI Agent"]
+    S <--> T["Bounded Tool Registry"]
+    T --> H
+
+    Q --> U["Investigation Reports"]
+    S --> U
+    U --> A
 ```
 
 ### System Components
 
 | Component | Responsibility |
 |---|---|
-| Workload Collector | Retrieves query statistics from `pg_stat_statements`. |
+| Workload Collector | Retrieves PostgreSQL query statistics from `pg_stat_statements`. |
 | Metadata Collector | Inspects database tables, columns, and indexes. |
-| Plan Parser | Parses PostgreSQL JSON execution plans. |
-| Plan Diagnostics | Detects expensive scans, cardinality estimation errors, sort operations, and temporary I/O. |
-| Index Advisor | Evaluates index opportunities using query predicates and existing index metadata. |
-| Findings Engine | Converts diagnostic evidence into structured performance findings. |
-| Benchmark Runner | Measures index performance in an isolated PostgreSQL database. |
+| PostgreSQL Plan Parser | Parses PostgreSQL JSON execution plans. |
+| Plan Diagnostics | Identifies expensive scans, estimation errors, sorting, and temporary I/O. |
+| PostgreSQL Index Advisor | Evaluates index opportunities using query predicates and metadata. |
+| SQLite Inspector | Examines SQLite schemas, indexes, and foreign keys. |
+| SQLite Investigator | Analyzes SQLite execution plans and identifies performance findings. |
+| SQLite Index Advisor | Evaluates potential SQLite index improvements. |
+| Benchmark Runners | Measure candidate index performance in isolated database copies or environments. |
+| Findings Engine | Converts diagnostic evidence into structured findings. |
 | AI Agent | Uses bounded tool calling to investigate and explain database evidence. |
+| FastAPI Backend | Exposes investigation, database, and benchmarking APIs. |
+| React Frontend | Provides the interactive database analysis interface. |
+
+---
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Language | Python |
-| Database | PostgreSQL 16 |
+| Languages | Python, TypeScript, JavaScript, SQL |
+| Backend | FastAPI |
+| Frontend | React, Vite |
+| Database Engines | PostgreSQL 16, SQLite |
 | Database Integration | SQLAlchemy, psycopg |
 | Workload Monitoring | pg_stat_statements |
 | AI / LLM | Ollama, Qwen3 8B |
-| Backend Framework | FastAPI |
-| Testing | Pytest |
+| Data Analysis | SQLite EXPLAIN QUERY PLAN, PostgreSQL EXPLAIN |
+| Testing | Pytest, ESLint, TypeScript |
 | Infrastructure | Docker, Docker Compose |
+| Deployment | Render |
 | Configuration | Python dotenv |
 
-## Benchmark: Composite Index Optimization
+---
 
-One of the project's experiments evaluated a composite B-tree index on:
+## PostgreSQL Benchmark: Composite Index Optimization
+
+One of the project's experiments evaluated a composite B-tree index:
 
 ```sql
 CREATE INDEX idx_orders_status_created_at
@@ -102,7 +159,7 @@ The benchmark compared the same query workload in an isolated PostgreSQL environ
 
 <p align="center">
 
-  **54.54% median execution-time reduction**
+**54.54% median execution-time reduction**
 
 </p>
 
@@ -110,22 +167,69 @@ The experiment used three warm-up runs and ten measured runs per configuration.
 
 The resulting execution plan used a Bitmap Index Scan and Bitmap Heap Scan for the indexed orders filter.
 
-**Important:** These are controlled benchmark results from an isolated database, not a guaranteed production performance improvement. QUERYSHERLOCK keeps experimental benchmark evidence separate from live query execution measurements.
+**Important:** These are controlled historical benchmark results from an isolated database, not a guaranteed production performance improvement. QUERYSHERLOCK distinguishes historical benchmark evidence from live database measurements.
 
-### Sample Findings
+---
 
-The investigation engine can identify and explain:
+## SQLite Investigation and Benchmarking
 
-- Sequential scans and their filtering behavior.
-- Bitmap Heap Scans and Bitmap Index Scans.
-- Hash Join operations and cardinality estimation differences.
-- Shared buffer activity and temporary I/O.
-- Existing index usage.
-- Benchmark-validated index opportunities.
+The SQLite engine provides a separate investigation workflow without depending on the PostgreSQL engine.
+
+### Investigation Workflow
+
+```mermaid
+flowchart TD
+    A["Select SQLite Database File"] --> B["Upload Database"]
+    B --> C["Validate SQLite File"]
+    C --> D["Register Connection"]
+    D --> E["Inspect Database Schema"]
+    E --> F["Submit SQL Query"]
+    F --> G["Analyze EXPLAIN QUERY PLAN"]
+    G --> H["Generate Findings"]
+    H --> I["Recommend Candidate Index"]
+    I --> J["Create Temporary Benchmark Copies"]
+    J --> K["Compare Query Plans and Timings"]
+    K --> L["Validate Result Equivalence"]
+    L --> M["Generate Benchmark Report"]
+```
+
+### Example SQLite Query
+
+```sql
+SELECT *
+FROM orders
+WHERE status = 'completed'
+ORDER BY created_at DESC;
+```
+
+QUERYSHERLOCK can examine the execution plan, identify scan and sorting behavior, and evaluate whether a composite index could improve the query.
+
+### SQLite Benchmark Methodology
+
+1. Create baseline and candidate copies from the read-only source database.
+2. Create the proposed index only on the candidate copy.
+3. Compare query execution plans.
+4. Run warm-ups and repeated benchmark measurements.
+5. Verify result equivalence outside timed measurements.
+6. Compare median execution times.
+7. Classify the outcome as validated, promising, or inconclusive.
+
+Benchmark timings are environment-dependent and do not guarantee production performance or measure production write overhead.
+
+### SQLite Safety
+
+- The original database is opened in read-only mode.
+- A SQLite authorizer blocks prohibited operations.
+- Investigation uses query-plan inspection.
+- Candidate indexes are created only on temporary benchmark copies.
+- Query execution and result fetching are bounded.
+- Benchmark reports do not expose application result rows or parameter values.
+
+---
 
 ## AI Agent and Safety
 
-QUERYSHERLOCK uses a local Ollama model to interpret collected database evidence.
+QUERYSHERLOCK uses a locally hosted Ollama model to interpret collected PostgreSQL database evidence.
 
 The agent operates through a predefined tool registry:
 
@@ -140,9 +244,46 @@ The agent operates through a predefined tool registry:
 2. No automatic production index creation or deletion.
 3. Read-only database investigation by default.
 4. Bounded tool execution with a maximum of five tool calls.
-5. Benchmark experiments run against an isolated database.
+5. Benchmark experiments run against isolated environments.
 6. Recommendations must be supported by collected evidence.
 7. Controlled benchmark results must never be presented as guaranteed production improvements.
+
+---
+
+## Live Deployment
+
+QUERYSHERLOCK is deployed using Render.
+
+| Service | URL |
+|---|---|
+| Frontend | https://querysherlock-frontend.onrender.com |
+| Backend | https://querysherlock.onrender.com |
+| API Documentation | https://querysherlock.onrender.com/docs |
+| Health Check | https://querysherlock.onrender.com/health |
+
+### SQLite Upload Workflow
+
+The deployed SQLite interface supports:
+
+1. Selecting a local SQLite database file.
+2. Uploading and validating the file.
+3. Registering the uploaded database.
+4. Exploring the database schema.
+5. Investigating SQL queries.
+6. Generating index recommendations.
+7. Running controlled benchmarks.
+
+**Deployment limitations:**
+
+- The current public demo does not implement user authentication or per-user database isolation.
+- Uploads are limited to 50 MB.
+- Uploaded databases use temporary server storage.
+- Render instance restarts and redeployments may clear uploaded files and active connections.
+- Do not upload confidential, sensitive, or production databases to the current public demo.
+
+These limitations must be addressed before offering QUERYSHERLOCK as a multi-user production service.
+
+---
 
 ## Project Structure
 
@@ -156,6 +297,9 @@ QUERYSHERLOCK/
 │   │   └── tools.py
 │   │
 │   ├── api/
+│   │   ├── main.py
+│   │   └── sqlite_routes.py
+│   │
 │   ├── benchmark/
 │   │   └── runner.py
 │   │
@@ -164,29 +308,46 @@ QUERYSHERLOCK/
 │   │   └── workload_collector.py
 │   │
 │   ├── core/
+│   │
 │   ├── db/
 │   │   └── connection.py
 │   │
-│   └── investigator/
-│       ├── engine.py
+│   ├── investigator/
+│   │   ├── engine.py
+│   │   ├── findings.py
+│   │   ├── index_advisor.py
+│   │   ├── plan_diagnostics.py
+│   │   ├── plan_parser.py
+│   │   ├── rules.py
+│   │   ├── runner.py
+│   │   └── workload_matcher.py
+│   │
+│   └── sqlite/
+│       ├── metadata.py
+│       ├── investigate.py
 │       ├── findings.py
 │       ├── index_advisor.py
-│       ├── plan_diagnostics.py
-│       ├── plan_parser.py
-│       ├── rules.py
 │       ├── runner.py
-│       └── workload_matcher.py
+│       └── benchmark.py
+│
+├── frontend/
+│   └── src/
+│       ├── SQLiteAnalyzer.tsx
+│       ├── SQLiteInvestigation.tsx
+│       └── lib/
 │
 ├── tests/
-├── baseline-after-index.json
-├── baseline-before-index.json
-├── baseline-plan.json
-├── benchmark-report.json
+├── examples_sqlite.py
 ├── compose.yaml
 ├── requirements.txt
+├── render.yaml
 ├── .env.example
 └── .gitignore
 ```
+
+*The structure above highlights the main components; individual supporting files and test modules are omitted for readability.*
+
+---
 
 ## Getting Started
 
@@ -196,6 +357,7 @@ QUERYSHERLOCK/
 - PostgreSQL 16
 - Docker and Docker Compose
 - Ollama
+- Node.js and npm
 
 ### 1. Clone the Repository
 
@@ -205,7 +367,7 @@ git clone https://github.com/utkarsh-0106/QUERYSHERLOCK.git
 cd QUERYSHERLOCK
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create a Python Virtual Environment
 
 ```bash
 python3 -m venv .venv
@@ -239,17 +401,17 @@ docker compose up -d
 
 The Compose configuration starts PostgreSQL 16 with `pg_stat_statements` preloaded.
 
-Ensure the extension is installed in your database:
+Ensure the extension is installed:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 ```
 
-**Database setup:** The Compose configuration starts the PostgreSQL service, but the sample investigation requires the `orders` and `customers` schema and representative data. The benchmark database must also be initialized separately. The repository includes benchmark evidence and execution-plan snapshots; it does not automatically seed the complete demonstration dataset.
+**Database setup:** The Compose configuration starts PostgreSQL, but the sample investigation requires the `orders` and `customers` schema and representative data. The benchmark database must also be initialized separately. The repository includes benchmark evidence and execution-plan snapshots; it does not automatically seed the complete demonstration dataset.
 
 ### 5. Configure Ollama
 
-Install Ollama and download the model:
+Download the model:
 
 ```bash
 ollama pull qwen3:8b
@@ -257,13 +419,47 @@ ollama pull qwen3:8b
 
 Ensure the Ollama service is running locally.
 
-### 6. Run the AI Agent
+### 6. Start the Backend
 
 ```bash
-python -m app.agent.runner
+.venv/bin/uvicorn app.api.main:app --reload
 ```
 
-The agent starts in read-only diagnostic mode and accepts natural-language database performance questions.
+Backend:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 7. Start the Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+
+npm install
+
+npm run dev
+```
+
+Open the local Vite development URL displayed in your terminal.
+
+### 8. Run the AI Agent
+
+From the project root:
+
+```bash
+.venv/bin/python -m app.agent.runner
+```
+
+The agent starts in diagnostic mode and accepts natural-language database performance questions.
 
 Example:
 
@@ -273,48 +469,102 @@ Explain the execution plan, identify performance findings,
 and discuss validated benchmark evidence.
 ```
 
+### 9. Run the SQLite Example
+
+```bash
+.venv/bin/python examples_sqlite.py
+```
+
+The example expects an SQLite database containing an `audit_logs` table with `id`, `action`, and `created_at` columns.
+
+---
+
 ## Running Tests
 
 Run the complete test suite:
 
 ```bash
-python -m pytest -q
+.venv/bin/python -m pytest -q
 ```
 
 Compile-check the application:
 
 ```bash
-python -m compileall -q app tests
+.venv/bin/python -m compileall -q app tests
 ```
 
-**Current test status: 136 tests passed.**
+Run SQLite-specific tests:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_sqlite_*
+```
+
+### Current Verification Status
+
+| Validation | Result |
+|---|---|
+| Backend automated tests | 209 passed |
+| Frontend ESLint | Passed |
+| Frontend TypeScript compilation | Passed |
+| Frontend production build | Passed |
+| SQLite upload workflow | Passed |
+| SQLite registration and listing | Passed |
+| SQLite disconnection | Passed |
+
+These results reflect the latest verified development and deployment checks. They are not a guarantee that every possible environment or workload has been tested.
+
+---
 
 ## Engineering Principles
 
-QUERYSHERLOCK is built around a few important principles:
+QUERYSHERLOCK is built around several engineering principles:
 
 - **Evidence over assumptions:** Recommendations should follow actual database observations.
 - **Measurement discipline:** Live execution times, historical workload statistics, and controlled benchmark results are distinct measurements.
 - **Reproducibility:** Benchmark comparisons validate query results and use repeated measurements.
 - **Safety first:** Diagnostics are separated from database modifications.
 - **Local-first AI:** The investigation agent runs using a locally hosted language model.
+- **Separation of concerns:** PostgreSQL and SQLite have independent investigation and benchmarking workflows.
+
+---
 
 ## Current Scope and Limitations
 
 QUERYSHERLOCK is an evolving engineering project.
 
-Current capabilities focus on PostgreSQL workload collection, query-plan diagnostics, evidence-backed index evaluation, controlled benchmarking, and local AI-assisted investigation.
+Current capabilities focus on:
 
-It is not yet a production-grade autonomous database optimizer. Benchmark results are workload-dependent, and recommendations require human review before application to production systems.
+- PostgreSQL workload collection.
+- PostgreSQL query-plan diagnostics.
+- Evidence-backed PostgreSQL index evaluation.
+- SQLite database uploads and schema inspection.
+- SQLite query-plan analysis.
+- SQLite index recommendations.
+- Controlled benchmarking.
+- Local AI-assisted PostgreSQL investigation.
+- Web-based database analysis.
+
+It is not yet a production-grade autonomous database optimizer or a secure multi-tenant SaaS platform.
+
+Benchmark results are workload-dependent, recommendations require human review, and the public demo currently lacks authentication and per-user database isolation.
+
+---
 
 ## Future Improvements
 
-- Interactive performance investigation dashboard.
+- User authentication and per-user database isolation.
+- Automatic cleanup and expiration of uploaded databases.
+- Improved upload lifecycle and connection management.
 - Historical query performance tracking.
 - Query regression detection.
 - More advanced index candidate evaluation.
 - Improved AI response grounding and structured output validation.
-- Support for additional PostgreSQL workload patterns.
+- Interactive execution-plan visualization.
+- Expanded benchmark analysis and reporting.
+- Additional database engine support.
+- Production-grade deployment and observability.
+
+---
 
 ## Author
 
@@ -329,69 +579,6 @@ B.Tech Computer Science & Engineering
 
 <p align="center">
 
-  **Built to make PostgreSQL performance investigations evidence-driven.**
+**Built to make database performance investigations evidence-driven.**
 
 </p>
-
----
-
-## SQLite Investigation Engine
-
-QUERYSHERLOCK also includes a separate SQLite investigation engine. It is independent of the PostgreSQL engine.
-
-### Capabilities
-
-- Read-only SQLite database connections.
-- Table, column, index, and foreign-key metadata inspection.
-- EXPLAIN QUERY PLAN analysis.
-- Detection of table scans, index searches, and temporary B-tree operations.
-- Evidence-based index recommendations.
-- Candidate-index benchmarking on temporary database copies.
-- Query timeouts and bounded result fetching.
-- Result-equivalence validation before comparing timings.
-
-### SQLite Safety
-
-- The original database is opened in read-only mode.
-- Investigation uses query-plan inspection rather than executing application queries.
-- A SQLite authorizer blocks prohibited operations.
-- Candidate indexes are created only on temporary benchmark copies.
-- Benchmark reports do not expose application result rows or parameter values.
-
-### Benchmark Methodology
-
-1. Create baseline and candidate copies from the read-only source database.
-2. Create the proposed index only on the candidate copy.
-3. Compare query plans.
-4. Run warmups and alternating benchmark repetitions.
-5. Verify result equivalence outside timed measurements.
-6. Compare median execution times and report the measured improvement.
-
-Benchmark outcomes are classified as validated, promising, or inconclusive. Timings are environment-dependent and do not guarantee production performance or measure production write overhead.
-
-### SQLite Public API
-
-```python
-from app.sqlite import (
-    inspect_database,
-    investigate_query,
-    investigate_database,
-    advise_sqlite_index,
-    benchmark_sqlite_index,
-)
-```
-
-### Run the SQLite Example
-
-```bash
-python examples_sqlite.py
-```
-
-The example expects an SQLite database containing an `audit_logs` table with `id`, `action`, and `created_at` columns.
-
-### Tests
-
-```bash
-python -m pytest -q
-python -m pytest -q tests/test_sqlite_*
-```
