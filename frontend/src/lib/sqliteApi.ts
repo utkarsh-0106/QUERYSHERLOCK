@@ -15,6 +15,11 @@ export type SQLiteConnectionTest = {
   status: 'connected'
 }
 
+export type SQLiteUploadTest = SQLiteConnectionTest & {
+  upload_id: string
+  expires_in_seconds: number
+}
+
 export type SQLiteConnectionsResponse = {
   connections: SQLiteConnection[]
 }
@@ -232,12 +237,38 @@ function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const sqliteApi = {
-  testConnection(database_path: string) {
-    return post<SQLiteConnectionTest>('/connections/test', { database_path })
+  async testConnection(file: File): Promise<SQLiteUploadTest> {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    let response: Response
+    try {
+      response = await fetch(apiUrl('/api/sqlite/uploads/test'), {
+        method: 'POST',
+        body: formData,
+      })
+    } catch {
+      throw new Error('Cannot reach the QUERYSHERLOCK API. Check that FastAPI is running.')
+    }
+
+    if (!response.ok) {
+      let message = `Upload failed (${response.status}).`
+      try {
+        const body = await response.json() as { detail?: string }
+        if (body.detail) message = body.detail
+      } catch {
+        // Keep the HTTP status message.
+      }
+      throw new Error(message)
+    }
+
+    return response.json() as Promise<SQLiteUploadTest>
   },
 
-  connect(database_path: string) {
-    return post<SQLiteConnection>('/connections', { database_path })
+  connect(uploadId: string) {
+    return post<SQLiteConnection>('/connections/upload', {
+      upload_id: uploadId,
+    })
   },
 
   listConnections() {

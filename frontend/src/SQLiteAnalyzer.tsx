@@ -16,7 +16,8 @@ import SQLiteInvestigation from './SQLiteInvestigation'
 export default function SQLiteAnalyzer() {
   const [connections, setConnections] = useState<SQLiteConnection[]>([])
   const [selectedId, setSelectedId] = useState('')
-  const [databasePath, setDatabasePath] = useState('')
+  const [databaseFile, setDatabaseFile] = useState<File | null>(null)
+  const [uploadId, setUploadId] = useState('')
   const [metadata, setMetadata] = useState<SQLiteMetadata | null>(null)
   const [selectedTable, setSelectedTable] = useState('')
   const [testing, setTesting] = useState(false)
@@ -98,8 +99,13 @@ export default function SQLiteAnalyzer() {
   }, [selectedId])
 
   async function testConnection() {
-    if (!databasePath.trim()) {
-      setError('Enter the database file path first.')
+    if (!databaseFile) {
+      setError('Select a SQLite database file first.')
+      return
+    }
+
+    if (databaseFile.size > 50 * 1024 * 1024) {
+      setError('The database file must be 50 MB or smaller.')
       return
     }
 
@@ -107,13 +113,17 @@ export default function SQLiteAnalyzer() {
     setError('')
     setMessage('')
     setTestPassed(false)
+    setUploadId('')
 
     try {
-      const result = await sqliteApi.testConnection(databasePath.trim())
+      const result = await sqliteApi.testConnection(databaseFile)
+      setUploadId(result.upload_id)
       setTestPassed(true)
-      setMessage(`Database verified: ${result.database_name} · SQLite ${result.sqlite_version}`)
+      setMessage(
+        `Database verified: ${result.database_name} · SQLite ${result.sqlite_version}`
+      )
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Connection test failed.')
+      setError(err instanceof Error ? err.message : 'Database upload test failed.')
     } finally {
       setTesting(false)
     }
@@ -121,24 +131,41 @@ export default function SQLiteAnalyzer() {
 
   async function connectDatabase(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!databasePath.trim()) return
+
+    if (!uploadId) {
+      setError('Test the database upload before connecting.')
+      return
+    }
 
     setConnecting(true)
     setError('')
     setMessage('')
 
     try {
-      const result = await sqliteApi.connect(databasePath.trim())
+      const result = await sqliteApi.connect(uploadId)
       await refreshConnections()
       setMetadata(null)
       setSelectedTable('')
       setLoadingMetadata(true)
       setSelectedId(result.connection_id)
-      setDatabasePath('')
+      setDatabaseFile(null)
+      setUploadId('')
       setTestPassed(false)
+
+      const fileInput = document.getElementById(
+        'sqlite-database-file'
+      ) as HTMLInputElement | null
+      if (fileInput) fileInput.value = ''
+
       setMessage(`Connected to ${result.database_name}.`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not connect to database.')
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not connect to database. Try testing the upload again.'
+      )
+      setUploadId('')
+      setTestPassed(false)
     } finally {
       setConnecting(false)
     }
@@ -190,31 +217,41 @@ export default function SQLiteAnalyzer() {
         </div>
 
         <form className="sqlite-connect-form" onSubmit={connectDatabase}>
-          <label htmlFor="sqlite-database-path">Database file path</label>
+          <label htmlFor="sqlite-database-file">SQLite database file</label>
           <input
-            id="sqlite-database-path"
-            value={databasePath}
+            id="sqlite-database-file"
+            type="file"
+            accept=".db,.sqlite,.sqlite3"
             onChange={(event) => {
-              setDatabasePath(event.target.value)
+              setDatabaseFile(event.target.files?.[0] ?? null)
+              setUploadId('')
               setTestPassed(false)
+              setMessage('')
+              setError('')
             }}
-            placeholder="/absolute/path/to/database.db"
-            autoComplete="off"
           />
+
+          {databaseFile && (
+            <div className="sqlite-inline-note">
+              Selected: {databaseFile.name} · {(databaseFile.size / (1024 * 1024)).toFixed(2)} MB
+            </div>
+          )}
+
           <div className="sqlite-form-actions">
             <button
               type="button"
               className="sqlite-button secondary"
               onClick={() => void testConnection()}
-              disabled={testing || connecting || !databasePath.trim()}
+              disabled={testing || connecting || !databaseFile}
             >
               {testing ? <LoaderCircle className="sqlite-spin" size={15} /> : <ShieldCheck size={15} />}
-              Test connection
+              Test upload
             </button>
+
             <button
               type="submit"
               className="sqlite-button primary"
-              disabled={connecting || testing || !databasePath.trim()}
+              disabled={connecting || testing || !uploadId}
             >
               {connecting ? <LoaderCircle className="sqlite-spin" size={15} /> : <Database size={15} />}
               Connect database
@@ -236,7 +273,7 @@ export default function SQLiteAnalyzer() {
         )}
         {testPassed && (
           <div className="sqlite-inline-note">
-            Connection test passed. You can now register this database.
+            Upload verified. You can now connect this database.
           </div>
         )}
         <div className="sqlite-safety-note">
@@ -244,8 +281,10 @@ export default function SQLiteAnalyzer() {
           <span>Read-only inspection. The analyzer does not modify your original SQLite database.</span>
         </div>
         <p className="sqlite-local-warning">
-          Local development: this path must exist on the machine running FastAPI, not just in your browser.
-          Do not expose arbitrary path registration on a public server.
+          Database files are uploaded to the QUERYSHERLOCK backend (maximum 50 MB).
+          Uploaded files use temporary storage and may be cleared when the server restarts
+          or redeploys. This demo has no user authentication or per-user database isolation.
+          Upload only non-sensitive sample databases.
         </p>
       </section>
 
@@ -273,7 +312,7 @@ export default function SQLiteAnalyzer() {
           <div className="sqlite-empty">
             <Database size={22} />
             <strong>No databases connected</strong>
-            <span>Enter a database path above to get started.</span>
+            <span>Upload a database file above to get started.</span>
           </div>
         ) : (
           <div className="sqlite-connection-list">

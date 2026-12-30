@@ -10,3 +10,5 @@ pydantic
 pytest
 pytest-cov
 httpx2
+
+python-multipart

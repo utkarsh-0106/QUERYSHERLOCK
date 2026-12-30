@@ -33,7 +33,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_ORIGINS,
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -44,8 +44,9 @@ ENABLE_SQLITE_PATH_API = (
     in {"1", "true", "yes"}
 )
 
-if ENABLE_SQLITE_PATH_API:
-    app.include_router(sqlite_router)
+# The router is available in every environment. Its path-based endpoints
+# enforce ENABLE_SQLITE_PATH_API; secure upload-based endpoints remain available.
+app.include_router(sqlite_router)
 
 
 def get_demo_data() -> dict:
